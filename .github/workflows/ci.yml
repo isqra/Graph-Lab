@@ -1,11 +1,11 @@
-name: Syntax check
+name: CI
 
 on:
   push:
   pull_request:
 
 jobs:
-  compile:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -13,4 +13,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile Python sources
-        run: python -m compileall -q Graph-Lab.py
+        run: python -m compileall -q Graph-Lab.py graph_lab tests
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v

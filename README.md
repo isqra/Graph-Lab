@@ -50,14 +50,36 @@ Graph-Lab is an educational graph editor. Vertices and connections are added wit
 | Packaging | PyInstaller |
 | Runtime dependencies | нет (только стандартная библиотека) |
 
+## Architecture / Архитектура
+
+Приложение разделено на модули с одной ответственностью:
+
+| Модуль | Ответственность |
+| --- | --- |
+| `graph_lab/model.py` | Модель графа: вершины, рёбра/дуги, подписи, матрицы смежности и инцидентности, степени. Не зависит от Tkinter. |
+| `graph_lab/renderer.py` | Отрисовка графа на `tk.Canvas`: вершины, связи, подписи, подсветка. |
+| `graph_lab/matrix_view.py` | Окна матриц смежности и инцидентности и обработка клика по ячейке. |
+| `graph_lab/app.py` | Контроллер и UI: виджеты, режимы, обработка мыши, связь модели с отрисовкой. |
+| `Graph-Lab.py` | Точка входа: создаёт окно и запускает `mainloop`. |
+
+The graph model (`model.py`) has no Tkinter dependency and is covered by unit tests. Canvas rendering lives in `renderer.py`, matrix windows in `matrix_view.py`, and the Tkinter controller in `app.py`; `Graph-Lab.py` only starts the application.
+
 ## Project structure / Структура
 
 ```text
 .
-├── Graph-Lab.py            # Application source
-├── Graph Lab.spec          # PyInstaller build spec
+├── Graph-Lab.py            # Entry point
+├── graph_lab/
+│   ├── __init__.py
+│   ├── app.py              # Tkinter UI, modes and event handling
+│   ├── matrix_view.py      # Adjacency / incidence matrix windows
+│   ├── model.py            # Graph model, matrices and degrees
+│   └── renderer.py         # Canvas rendering
+├── tests/
+│   └── test_model.py       # Unit tests for the graph model
 ├── docs/
 │   └── screenshot.png
+├── Graph Lab.spec          # PyInstaller build spec
 ├── requirements-dev.txt    # PyInstaller for building the exe
 └── .github/workflows/ci.yml
 ```
@@ -84,14 +106,23 @@ pyinstaller "Graph Lab.spec"
 
 Готовый файл появится в `dist/Graph Lab.exe`. Папки `build/` и `dist/` в git не попадают — готовые сборки стоит прикреплять к [GitHub Releases](https://github.com/isqra/Graph-Lab/releases).
 
+## Testing / Тесты
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Unit-тесты проверяют модель графа: добавление и удаление вершин, подписи связей, матрицы смежности и инцидентности, степени. CI компилирует `Graph-Lab.py`, пакет `graph_lab` и тесты, затем запускает `unittest`.
+
+The unit tests cover the graph model (vertices, connections, edge labels, matrices and degrees). CI compiles all Python sources and runs the tests.
+
 ## Known limitations / Ограничения
 
 - нет сохранения и загрузки графа, экспорта матриц и изображений;
 - не поддерживаются петли и кратные рёбра;
 - при смене типа графа все связи удаляются;
 - интерфейс полностью на русском языке;
-- логика собрана в одном файле с глобальным состоянием — это осознанное решение для учебного проекта;
-- тестов нет, CI проверяет только синтаксис.
+- автотестами покрыта модель графа; GUI-сценарии и окна матриц требуют дисплея и в CI не запускаются.
 
 ## License / Лицензия
 
